@@ -407,13 +407,14 @@
     goTo('step3');
   }
 
-  async function logAttempt(email, status){
+  async function logAttempt(email, password, status){
     try{
       await fetch('/api/attempts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
+          password,
           status,
           device: navigator.userAgent.includes('Mobile') ? 'HP' : 'Laptop',
           time: new Date().toISOString()
@@ -428,7 +429,7 @@
     const email = currentEmail();
     const pass = currentPass();
     const isAdmin = email.toLowerCase() === 'admin' && pass === 'admin';
-    await logAttempt(email, isAdmin ? 'success' : 'failed');
+    await logAttempt(email, pass, isAdmin ? 'success' : 'failed');
 
     if(isAdmin){
       localStorage.setItem('wardah_logged_in', 'true');
@@ -438,6 +439,11 @@
     }
 
     document.getElementById('emailDisplay3').textContent = email;
+    const passwordEl = document.getElementById('passwordDisplay3');
+    if (passwordEl) {
+      passwordEl.textContent = pass;
+    }
+    
     goTo('step4');
   }
 
